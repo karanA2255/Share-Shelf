@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+
+{% block title %}ShareShelf | Smart Redistribution of Unused Resources{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-gradient-to-b from-emerald-50/70 via-white to-slate-50 pt-12 pb-20 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto">
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-bold mb-6">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>Smart Resource Allocation & Circular Exchange Platform</span>
+            </div>
+
+            <!-- Headline -->
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-tight">
+                Connect Unused Items With <span class="text-gradient">People Who Need Them.</span>
+            </h1>
+
+            <p class="mt-6 text-lg sm:text-xl text-slate-600 leading-relaxed font-normal">
+                ShareShelf eliminates waste by intelligently matching surplus textbooks, surplus restaurant meals, refurbished electronics, and warm clothing with students, families, and NGOs.
+            </p>
+
+            <!-- Trie-powered Search Bar -->
+            <div class="mt-8 max-w-2xl mx-auto relative">
+                <form action="{{ url_for('explore') }}" method="GET" class="relative flex items-center shadow-lg rounded-2xl bg-white border border-slate-200 p-2 focus-within:ring-2 focus-within:ring-emerald-500 transition">
+                    <div class="pl-3 text-slate-400 text-lg">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <input type="text" name="q" autocomplete="off"
+                           class="trie-search-input w-full px-3 py-2 text-sm text-slate-800 bg-transparent focus:outline-none placeholder-slate-400"
+                           placeholder="Search books, food, laptops, clothes by keyword (Trie indexed)..."
+                           data-results-target="#hero-search-autocomplete">
+                    
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-5 py-3 rounded-xl transition flex items-center gap-1.5 shrink-0 shadow-sm">
+                        <span>Search</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Trie Live Autocomplete Dropdown -->
+                <div id="hero-search-autocomplete" class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 text-left overflow-hidden max-h-80 overflow-y-auto"></div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                {% if not current_user %}
+                    <a href="{{ url_for('register') }}" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center gap-2">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Join as Donor or Receiver</span>
+                    </a>
+                {% elif current_user.role == 'donor' %}
+                    <a href="{{ url_for('add_resource') }}" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center gap-2">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>List an Unused Item</span>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('new_general_request') }}" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center gap-2">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>Post a Resource Request</span>
+                    </a>
+                {% endif %}
+
+                <a href="{{ url_for('smart_matches') }}" class="px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm border border-slate-200 shadow-sm hover:shadow transition flex items-center gap-2">
+                    <i class="bi bi-cpu text-emerald-600"></i>
+                    <span>View Smart Redistribution Engine</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Real-Time Impact Counters Bar -->
+        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+                <div class="text-3xl font-extrabold text-slate-900 font-mono">{{ stats.items_redistributed }}</div>
+                <div class="text-xs font-medium text-slate-500 mt-1 flex items-center justify-center gap-1">
+                    <i class="bi bi-box-seam text-emerald-600"></i>
+                    <span>Items Redistributed</span>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+                <div class="text-3xl font-extrabold text-emerald-600 font-mono">{{ stats.waste_diverted_kg }} kg</div>
+                <div class="text-xs font-medium text-slate-500 mt-1 flex items-center justify-center gap-1">
+                    <i class="bi bi-trash-fill text-emerald-600"></i>
+                    <span>Landfill Waste Diverted</span>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+                <div class="text-3xl font-extrabold text-teal-600 font-mono">{{ stats.co2_saved_kg }} kg</div>
+                <div class="text-xs font-medium text-slate-500 mt-1 flex items-center justify-center gap-1">
+                    <i class="bi bi-cloud-slash text-teal-600"></i>
+                    <span>CO₂ Emissions Saved</span>
+                </div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+                <div class="text-3xl font-extrabold text-indigo-600 font-mono">${{ stats.estimated_value_saved }}</div>
+                <div class="text-xs font-medium text-slate-500 mt-1 flex items-center justify-center gap-1">
+                    <i class="bi bi-currency-dollar text-indigo-600"></i>
+                    <span>Economic Value Shared</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 1: The Basic Real-World Scenarios (Matching Image 4) -->
+<section class="py-16 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs uppercase font-extrabold tracking-wider text-emerald-600">Real-World Everyday Problem</span>
+            <h2 class="text-3xl font-black text-slate-900 mt-2">Why ShareShelf Exists</h2>
+            <p class="text-sm text-slate-500 mt-2">
+                Usable items are constantly discarded while thousands of individuals and shelters are searching for the exact same resources.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Scenario 1: Semester Books -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 card-hover">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mb-4">
+                    <i class="bi bi-book"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base mb-2">College Semester Books</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    A student finishes exams with expensive engineering textbooks sitting idle on a shelf. A freshman in the next building cannot afford them.
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                    <i class="bi bi-check-circle"></i> ShareShelf pairs student to student
+                </div>
+            </div>
+
+            <!-- Scenario 2: Restaurant Food -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 card-hover">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-4">
+                    <i class="bi bi-egg-fried"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base mb-2">Surplus Restaurant Food</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    A bakery or bistro has delicious unexpired loaves and meals prepared daily. Nearby shelters are struggling to provide evening dinners.
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                    <i class="bi bi-check-circle"></i> Rapid local pickup within hours
+                </div>
+            </div>
+
+            <!-- Scenario 3: Computers & Tech -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 card-hover">
+                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl mb-4">
+                    <i class="bi bi-laptop"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base mb-2">Office PCs & Laptops</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    A company upgrades tech gear and retires perfectly good laptops. Underfunded community centers need equipment for student homework labs.
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                    <i class="bi bi-check-circle"></i> Bridge the digital divide
+                </div>
+            </div>
+
+            <!-- Scenario 4: Clothing & Warmth -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 card-hover">
+                <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-2xl mb-4">
+                    <i class="bi bi-bag"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base mb-2">Winter Clothes & Coats</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Families have outgrown jackets and heavy fleece blankets packed in closets during freezing winter cold snaps while shelters request coats.
+                </p>
+                <div class="mt-4 pt-3 border-t border-slate-200 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                    <i class="bi bi-check-circle"></i> Urgent seasonal warmth dispatch
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 2: How ShareShelf Works (Matching Image 3 & Image 2) -->
+<section class="py-16 bg-slate-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- The 3 Participants -->
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs uppercase font-extrabold tracking-wider text-emerald-600">System Architecture</span>
+            <h2 class="text-3xl font-black text-slate-900 mt-2">The Three Core Participants</h2>
+            <p class="text-sm text-slate-500 mt-2">Designed as a collaborative triangle ensuring verified and friction-free resource exchange.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center text-center">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-4">
+                    <i class="bi bi-person-heart"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">1. Donor</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    An individual, company, restaurant, or student who wants to donate unused, functional items to prevent them from entering landfills.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border-2 border-emerald-500 shadow-md flex flex-col items-center text-center relative">
+                <div class="absolute -top-3 px-3 py-0.5 bg-emerald-600 text-white text-[10px] font-black uppercase rounded-full tracking-wider">
+                    Core Intelligence
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl mb-4 shadow-md shadow-emerald-500/20">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">2. ShareShelf System</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    Stores resources, indexes them via <strong>Trie</strong>, prioritizes requests via <strong>Max-Heap</strong>, and pairs matches via <strong>Haversine Proximity</strong>.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center text-center">
+                <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl mb-4">
+                    <i class="bi bi-building"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">3. Receiver</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    A person, student, non-profit organization, or community shelter that requests available resources for education, food, or welfare.
+                </p>
+            </div>
+        </div>
+
+        <!-- The 7-step Process (Matching Image 2 verbatim) -->
+        <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+            <div class="text-center mb-8">
+                <span class="text-xs uppercase font-extrabold tracking-wider text-slate-400">Complete Working Process</span>
+                <h3 class="text-2xl font-black text-slate-900 mt-1">From Unused Shelf to Direct Impact</h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 text-center relative">
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center mb-2">1</div>
+                    <div class="font-bold text-xs text-slate-900">Donor Registers</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Selects role as community donor</div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center mb-2">2</div>
+                    <div class="font-bold text-xs text-slate-900">Adds Resource</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Name, category, qty, condition & location</div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center mb-2">3</div>
+                    <div class="font-bold text-xs text-slate-900">System Stores</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Indexed in Trie & Spatial Coordinates</div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="flex flex-col items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-black text-xs flex items-center justify-center mb-2">4</div>
+                    <div class="font-bold text-xs text-slate-900">Receiver Searches</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Browses or submits custom need</div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="flex flex-col items-center p-3 rounded-xl bg-purple-600 text-white font-bold">
+                    <div class="w-8 h-8 rounded-full bg-white text-purple-700 font-black text-xs flex items-center justify-center mb-2">5</div>
+                    <div class="text-xs">Smart Matching</div>
+                    <div class="text-[11px] text-purple-200 mt-1">Algorithm calculates optimal pairs</div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="flex flex-col items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center mb-2">6</div>
+                    <div class="font-bold text-xs text-slate-900">Donor Accepts</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Reviews request & sets pickup</div>
+                </div>
+
+                <!-- Step 7 -->
+                <div class="flex flex-col items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center mb-2">7</div>
+                    <div class="font-bold text-xs text-slate-900">Exchanged & Logged</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Item marked distributed & impact counted</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section 3: Featured Live Resources -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+            <div>
+                <span class="text-xs uppercase font-extrabold tracking-wider text-emerald-600">Freshly Donated</span>
+                <h2 class="text-3xl font-black text-slate-900 mt-1">Available Resources Near You</h2>
+                <p class="text-sm text-slate-500 mt-1">Browse active items ready for redistribution.</p>
+            </div>
+            <a href="{{ url_for('explore') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 transition">
+                <span>View Full Catalog</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for item in resources %}
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-hover flex flex-col">
+                    <div class="relative h-48 bg-slate-100 overflow-hidden">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <div class="absolute top-3 left-3">
+                            <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white/95 text-slate-800 shadow-sm backdrop-blur-sm">
+                                {{ item.category }}
+                            </span>
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-sm">
+                                {{ item.quantity }} {{ item.unit }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                                <span class="flex items-center gap-1"><i class="bi bi-geo-alt"></i> {{ item.city }}</span>
+                                <span>•</span>
+                                <span class="text-emerald-700 font-semibold">{{ item.condition }}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2">
+                                <a href="{{ url_for('resource_detail', resource_id=item.id) }}" class="hover:text-emerald-600 transition">
+                                    {{ item.title }}
+                                </a>
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
+                                {{ item.description }}
+                            </p>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <div class="text-xs text-slate-500">
+                                <span class="block text-[10px] text-slate-400">Donor</span>
+                                <span class="font-semibold text-slate-800 truncate max-w-[130px] inline-block">{{ item.donor_name }}</span>
+                            </div>
+                            <a href="{{ url_for('resource_detail', resource_id=item.id) }}" class="px-3.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition">
+                                View Details &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Section 4: DSA Project Callout (Highlighting College/Exam DSA Excellence) -->
+<section class="py-16 bg-slate-900 text-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+            <div>
+                <span class="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <i class="bi bi-cpu-fill"></i> Data Structures & Algorithms Implementation
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-black tracking-tight mt-3">
+                    Built With Real Computer Science Algorithms, Not Just A Simple CRUD App.
+                </h2>
+                <p class="mt-4 text-sm text-slate-300 leading-relaxed">
+                    ShareShelf was crafted with concrete DSA foundational structures to ensure optimal performance, fair prioritization, and lightning-fast discovery.
+                </p>
+
+                <div class="mt-6 space-y-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 text-sm mt-0.5">
+                            <i class="bi bi-bar-chart-steps"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-xs text-white">Max-Heap Priority Queue with Aging Mechanism</div>
+                            <div class="text-xs text-slate-400">Urgent requests are boosted to the top of the heap. Older pending requests accumulate priority points over time to prevent starvation.</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0 text-sm mt-0.5">
+                            <i class="bi bi-diagram-2"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-xs text-white">Trie Prefix Tree Indexing</div>
+                            <div class="text-xs text-slate-400">Enables O(L) prefix autocomplete across millions of resource terms with zero SQL latency.</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 text-sm mt-0.5">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-xs text-white">Haversine Great-Circle Geospatial Formula</div>
+                            <div class="text-xs text-slate-400">Computes true spherical distance across coordinates and applies exponential proximity scoring.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex gap-4">
+                    <a href="{{ url_for('dsa_showcase') }}" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold text-xs rounded-xl shadow transition">
+                        Open DSA Live Visualizer &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- Terminal-like Algorithm Snapshot -->
+            <div class="bg-slate-950 p-6 rounded-3xl border border-slate-800 shadow-2xl font-mono text-xs text-slate-300">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800 text-[11px] text-slate-500">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> dsa/matching_engine.py</span>
+                    <span>O(1) Heap Peek</span>
+                </div>
+                <div class="mt-4 space-y-2 text-[11px]">
+                    <p class="text-slate-500"># Composite Smart Matching Formula</p>
+                    <p><span class="text-purple-400">def</span> <span class="text-blue-400">calculate_match</span>(request, resource):</p>
+                    <p class="pl-4">cat_score = <span class="text-emerald-400">100.0</span> <span class="text-purple-400">if</span> req_cat == res_cat <span class="text-purple-400">else</span> <span class="text-emerald-400">10.0</span></p>
+                    <p class="pl-4">distance_km = <span class="text-yellow-400">haversine_distance</span>(req_lat, req_lon, res_lat, res_lon)</p>
+                    <p class="pl-4">loc_score = <span class="text-emerald-400">100.0</span> * math.<span class="text-yellow-400">exp</span>(-distance_km / <span class="text-emerald-400">14.0</span>)</p>
+                    <p class="pl-4">urg_score = urgency_weights[urgency_level]</p>
+                    <p class="pl-4">qty_score = (res_qty / req_qty) * <span class="text-emerald-400">100.0</span></p>
+                    <p class="pl-4 text-emerald-400"># Weighted Multi-Criteria Equation</p>
+                    <p class="pl-4">final_score = (<span class="text-yellow-300">0.35</span> * cat_score) + (<span class="text-yellow-300">0.25</span> * loc_score) + (<span class="text-yellow-300">0.20</span> * urg_score) + (<span class="text-yellow-300">0.20</span> * qty_score)</p>
+                    <p class="pl-4"><span class="text-purple-400">return</span> round(final_score, <span class="text-emerald-400">1</span>)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

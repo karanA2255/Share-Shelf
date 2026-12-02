@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Receiver Dashboard | ShareShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 gap-4 mb-8">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Receiver Portal</span>
+                <span class="text-xs text-slate-400">• {{ current_user.city }}</span>
+            </div>
+            <h1 class="text-3xl font-black text-slate-900 mt-1">Hello, {{ current_user.name }}</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Track your resource requests and view real-time smart matches from donors.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('new_general_request') }}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm hover:shadow transition flex items-center gap-1.5">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Post New Resource Need</span>
+            </a>
+            <a href="{{ url_for('explore') }}" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition">
+                Browse Items
+            </a>
+        </div>
+    </div>
+
+    <!-- Section: My Active Resource Requests & Handover Stepper -->
+    <div class="mb-12">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-black text-slate-900">Your Submitted Requests ({{ requests|length }})</h2>
+            <span class="text-xs text-slate-400">Track handover status from donor to delivery</span>
+        </div>
+
+        {% if requests %}
+            <div class="space-y-6">
+                {% for req in requests %}
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-base text-slate-900">{{ req.title }}</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
+                                        {% if req.urgency_level == 'Critical' %} bg-rose-100 text-rose-800
+                                        {% elif req.urgency_level == 'High' %} bg-amber-100 text-amber-800
+                                        {% else %} bg-blue-100 text-blue-800 {% endif %}">
+                                        {{ req.urgency_level }} Urgency
+                                    </span>
+                                </div>
+                                <div class="text-xs text-slate-500 mt-1 flex items-center gap-2">
+                                    <span>Category: <strong>{{ req.needed_category }}</strong></span>
+                                    <span>•</span>
+                                    <span>Quantity: <strong>{{ req.quantity_requested }}</strong></span>
+                                    <span>•</span>
+                                    <span>Submitted: {{ req.created_at[:10] }}</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <span class="px-3 py-1 rounded-xl text-xs font-extrabold tracking-wide uppercase
+                                    {% if req.status == 'Pending' %} bg-amber-100 text-amber-800 border border-amber-200
+                                    {% elif req.status == 'Accepted' %} bg-emerald-100 text-emerald-800 border border-emerald-200
+                                    {% elif req.status == 'In Transit' %} bg-blue-100 text-blue-800 border border-blue-200
+                                    {% elif req.status == 'Delivered' %} bg-purple-100 text-purple-800 border border-purple-200
+                                    {% else %} bg-slate-100 text-slate-700 {% endif %}">
+                                    {{ req.status }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Visual Progress Handover Stepper (Matching Image 2 Working Process) -->
+                        <div class="my-6">
+                            <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                                <!-- Step 1: Requested -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold mb-1
+                                        {{ 'bg-emerald-600 text-white' if req.status in ['Pending', 'Accepted', 'In Transit', 'Delivered'] else 'bg-slate-200 text-slate-600' }}">
+                                        <i class="bi bi-send-check"></i>
+                                    </div>
+                                    <span class="font-bold text-[11px] text-slate-800">Requested</span>
+                                    <span class="text-[10px] text-slate-400">In Max-Heap Queue</span>
+                                </div>
+
+                                <!-- Step 2: Accepted / Reserved -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold mb-1
+                                        {{ 'bg-emerald-600 text-white' if req.status in ['Accepted', 'In Transit', 'Delivered'] else 'bg-slate-200 text-slate-400' }}">
+                                        <i class="bi bi-hand-thumbs-up"></i>
+                                    </div>
+                                    <span class="font-bold text-[11px] {{ 'text-slate-800' if req.status in ['Accepted', 'In Transit', 'Delivered'] else 'text-slate-400' }}">
+                                        Donor Accepted
+                                    </span>
+                                    <span class="text-[10px] text-slate-400">Reserved for You</span>
+                                </div>
+
+                                <!-- Step 3: In Transit -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold mb-1
+                                        {{ 'bg-blue-600 text-white' if req.status in ['In Transit', 'Delivered'] else 'bg-slate-200 text-slate-400' }}">
+                                        <i class="bi bi-truck"></i>
+                                    </div>
+                                    <span class="font-bold text-[11px] {{ 'text-blue-800' if req.status in ['In Transit', 'Delivered'] else 'text-slate-400' }}">
+                                        In Transit
+                                    </span>
+                                    <span class="text-[10px] text-slate-400">On The Way</span>
+                                </div>
+
+                                <!-- Step 4: Delivered -->
+                                <div class="flex flex-col items-center">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold mb-1
+                                        {{ 'bg-purple-600 text-white' if req.status == 'Delivered' else 'bg-slate-200 text-slate-400' }}">
+                                        <i class="bi bi-check2-circle"></i>
+                                    </div>
+                                    <span class="font-bold text-[11px] {{ 'text-purple-800' if req.status == 'Delivered' else 'text-slate-400' }}">
+                                        Delivered
+                                    </span>
+                                    <span class="text-[10px] text-slate-400">Impact Logged</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Associated Resource Details (if linked) -->
+                        {% if req.target_resource_title %}
+                            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400">Associated Resource</span>
+                                    <div class="text-xs font-bold text-slate-900 mt-0.5">
+                                        {{ req.target_resource_title }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-500">
+                                        Donor: {{ req.target_donor_name }} • Contact: {{ req.receiver_phone or 'Available via platform' }}
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('resource_detail', resource_id=req.resource_id) }}" class="text-xs font-bold text-emerald-600 hover:underline">
+                                    View Item Page &rarr;
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        {% if req.donor_note %}
+                            <div class="mt-3 p-3 bg-emerald-50 rounded-xl text-xs text-emerald-900 border border-emerald-100">
+                                <strong>Donor Response:</strong> "{{ req.donor_note }}"
+                            </div>
+                        {% endif %}
+
+                        <!-- Algorithmic Smart Matches for this request -->
+                        {% if recommendations.get(req.id) %}
+                            <div class="mt-5 pt-4 border-t border-slate-100">
+                                <span class="text-xs font-bold uppercase tracking-wider text-purple-700 flex items-center gap-1.5 mb-3">
+                                    <i class="bi bi-cpu-fill"></i> Smart Algorithm Matches For This Need
+                                </span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {% for m in recommendations[req.id] %}
+                                        <div class="p-3 bg-purple-50/50 rounded-xl border border-purple-200 flex items-center justify-between">
+                                            <div class="min-w-0 pr-2">
+                                                <div class="font-bold text-xs text-slate-900 truncate">{{ m.resource.title }}</div>
+                                                <div class="text-[11px] text-slate-500">
+                                                    {{ m.distance_km }} km away • {{ m.resource.quantity }} {{ m.resource.unit }} avail
+                                                </div>
+                                                <div class="text-[10px] text-purple-700 font-semibold mt-0.5">
+                                                    Score: {{ m.composite_score }}% ({{ m.match_tier }})
+                                                </div>
+                                            </div>
+                                            <a href="{{ url_for('resource_detail', resource_id=m.resource_id) }}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shrink-0">
+                                                Claim
+                                            </a>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Cancel option if pending -->
+                        {% if req.status == 'Pending' %}
+                            <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+                                <form action="{{ url_for('update_request_status', request_id=req.id) }}" method="POST" onsubmit="return confirm('Cancel this request?');" class="inline">
+                                    <input type="hidden" name="action" value="cancel">
+                                    <button type="submit" class="text-xs text-red-600 hover:underline font-semibold">
+                                        Cancel Request
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-md mx-auto">
+                <div class="w-16 h-16 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto mb-4">
+                    <i class="bi bi-chat-left-heart"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">No Requests Submitted Yet</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-6">
+                    In need of textbooks, meals, clothing, or computers? Post your request or browse available listings.
+                </p>
+                <a href="{{ url_for('new_general_request') }}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow transition">
+                    + Post Your First Need
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

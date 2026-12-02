@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShareShelf | Smart Redistribution of Unused Resources{% endblock %}</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Chart.js for Impact Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3">
+                    <a href="{{ url_for('index') }}" class="flex items-center gap-2 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition">
+                            <i class="bi bi-box-seam-fill text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-emerald-600 transition">Share<span class="text-emerald-600">Shelf</span></span>
+                            <span class="hidden sm:inline-block text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 ml-2 bg-emerald-100 text-emerald-800 rounded-full">Smart Redistribution</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium text-slate-600">
+                    <a href="{{ url_for('index') }}" class="px-3 py-2 rounded-lg hover:text-emerald-600 hover:bg-emerald-50/60 transition {{ 'text-emerald-600 font-semibold bg-emerald-50/50' if request.endpoint == 'index' }}">
+                        Home
+                    </a>
+                    <a href="{{ url_for('explore') }}" class="px-3 py-2 rounded-lg hover:text-emerald-600 hover:bg-emerald-50/60 transition {{ 'text-emerald-600 font-semibold bg-emerald-50/50' if request.endpoint == 'explore' }}">
+                        Explore Items
+                    </a>
+                    <a href="{{ url_for('smart_matches') }}" class="px-3 py-2 rounded-lg hover:text-emerald-600 hover:bg-emerald-50/60 transition flex items-center gap-1.5 {{ 'text-emerald-600 font-semibold bg-emerald-50/50' if request.endpoint == 'smart_matches' }}">
+                        <i class="bi bi-cpu text-emerald-600"></i>
+                        <span>Smart Matches</span>
+                    </a>
+                    <a href="{{ url_for('dsa_showcase') }}" class="px-3 py-2 rounded-lg hover:text-purple-600 hover:bg-purple-50/60 transition flex items-center gap-1.5 {{ 'text-purple-600 font-semibold bg-purple-50/50' if request.endpoint == 'dsa_showcase' }}">
+                        <i class="bi bi-diagram-3-fill text-purple-600"></i>
+                        <span>DSA Visualizer</span>
+                    </a>
+                    <a href="{{ url_for('impact') }}" class="px-3 py-2 rounded-lg hover:text-emerald-600 hover:bg-emerald-50/60 transition {{ 'text-emerald-600 font-semibold bg-emerald-50/50' if request.endpoint == 'impact' }}">
+                        Impact
+                    </a>
+                    <a href="{{ url_for('presentation') }}" target="_blank" class="px-3 py-1.5 rounded-lg text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition flex items-center gap-1.5 text-xs font-bold" title="Open Interactive Presentation Slides">
+                        <i class="bi bi-easel2-fill text-amber-600"></i>
+                        <span>Class PPT</span>
+                    </a>
+                </nav>
+
+                <!-- Right Side Actions & User Menu -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Quick Demo Switcher Pill -->
+                    <button class="open-demo-modal flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200" title="Quickly switch demo personas">
+                        <i class="bi bi-people-fill text-indigo-500"></i>
+                        <span class="hidden sm:inline">Switch Role</span>
+                    </button>
+
+                    {% if current_user %}
+                        {% if current_user.role == 'donor' %}
+                            <a href="{{ url_for('add_resource') }}" class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition">
+                                <i class="bi bi-plus-circle-fill"></i>
+                                <span>Donate Item</span>
+                            </a>
+                            <a href="{{ url_for('donor_dashboard') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-medium transition">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span class="font-bold text-slate-800">{{ current_user.name.split()[0] }}</span>
+                                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded uppercase font-semibold">Donor</span>
+                            </a>
+                        {% elif current_user.role == 'receiver' %}
+                            <a href="{{ url_for('new_general_request') }}" class="hidden sm:inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition">
+                                <i class="bi bi-chat-left-heart-fill"></i>
+                                <span>Post Need</span>
+                            </a>
+                            <a href="{{ url_for('receiver_dashboard') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-medium transition">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                <span class="font-bold text-slate-800">{{ current_user.name.split()[0] }}</span>
+                                <span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded uppercase font-semibold">Receiver</span>
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-purple-200 bg-purple-50 text-xs font-medium text-purple-900 transition">
+                                <i class="bi bi-shield-lock-fill text-purple-600"></i>
+                                <span class="font-bold">Admin</span>
+                            </a>
+                        {% endif %}
+
+                        <a href="{{ url_for('logout') }}" class="text-slate-400 hover:text-red-600 p-2 text-sm transition" title="Sign Out">
+                            <i class="bi bi-box-arrow-right text-base"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="text-xs font-semibold text-slate-600 hover:text-emerald-600 px-3 py-2 transition">
+                            Sign In
+                        </a>
+                        <a href="{{ url_for('register') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm hover:shadow transition">
+                            Get Started
+                        </a>
+                    {% endif %}
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none">
+                        <i class="bi bi-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
+            <a href="{{ url_for('index') }}" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-100">Home</a>
+            <a href="{{ url_for('explore') }}" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-100">Explore Items</a>
+            <a href="{{ url_for('smart_matches') }}" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-100">Smart Matches</a>
+            <a href="{{ url_for('dsa_showcase') }}" class="block px-3 py-2 rounded-md text-base font-medium text-purple-700 hover:bg-purple-50">DSA Visualizer</a>
+            <a href="{{ url_for('impact') }}" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-100">Impact Dashboard</a>
+            {% if current_user %}
+                <div class="pt-2 border-t border-slate-100">
+                    {% if current_user.role == 'donor' %}
+                        <a href="{{ url_for('donor_dashboard') }}" class="block px-3 py-2 text-base font-medium text-emerald-700">Donor Dashboard</a>
+                        <a href="{{ url_for('add_resource') }}" class="block px-3 py-2 text-base font-medium text-emerald-700">+ Donate New Item</a>
+                    {% elif current_user.role == 'receiver' %}
+                        <a href="{{ url_for('receiver_dashboard') }}" class="block px-3 py-2 text-base font-medium text-blue-700">Receiver Dashboard</a>
+                        <a href="{{ url_for('new_general_request') }}" class="block px-3 py-2 text-base font-medium text-blue-700">+ Post Needed Resource</a>
+                    {% else %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="block px-3 py-2 text-base font-medium text-purple-700">Admin Console</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="block px-3 py-2 text-base font-medium text-red-600">Sign Out</a>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-3 flex items-center justify-between p-4 rounded-xl border text-sm font-medium shadow-sm transition
+                        {% if category == 'success' %} bg-emerald-50 text-emerald-900 border-emerald-200
+                        {% elif category == 'danger' %} bg-red-50 text-red-900 border-red-200
+                        {% elif category == 'warning' %} bg-amber-50 text-amber-900 border-amber-200
+                        {% else %} bg-blue-50 text-blue-900 border-blue-200 {% endif %}">
+                        <div class="flex items-center gap-3">
+                            <i class="bi 
+                                {% if category == 'success' %} bi-check-circle-fill text-emerald-600
+                                {% elif category == 'danger' %} bi-exclamation-octagon-fill text-red-600
+                                {% elif category == 'warning' %} bi-exclamation-triangle-fill text-amber-600
+                                {% else %} bi-info-circle-fill text-blue-600 {% endif %} text-lg"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-700 text-lg">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Block -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Demo User Switcher Modal -->
+    <div id="demo-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 relative">
+            <button class="close-demo-modal absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-xl">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl font-bold">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Switch Demo Account</h3>
+                    <p class="text-xs text-slate-500">Instant 1-click login for evaluation, professors, and examiners.</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Donors Section -->
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5 mb-2">
+                        <i class="bi bi-box-arrow-up"></i> Donors (Have Unused Items)
+                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <a href="{{ url_for('switch_user', username='alex_student') }}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">AR</div>
+                            <div class="text-left">
+                                <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700">Alex Rivera (Student)</div>
+                                <div class="text-[11px] text-slate-500">Donates CS Textbooks</div>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('switch_user', username='bistro_chef') }}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">GB</div>
+                            <div class="text-left">
+                                <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700">Green Garden Bistro</div>
+                                <div class="text-[11px] text-slate-500">Bakery Surplus Food</div>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('switch_user', username='nexus_tech') }}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">NT</div>
+                            <div class="text-left">
+                                <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700">Nexus Labs Tech</div>
+                                <div class="text-[11px] text-slate-500">Laptops & Monitors</div>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('switch_user', username='elena_wardrobe') }}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">ER</div>
+                            <div class="text-left">
+                                <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700">Elena Rostova</div>
+                                <div class="text-[11px] text-slate-500">Winter Coats & Blankets</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Receivers Section -->
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5 mb-2">
+                        <i class="bi bi-heart-fill"></i> Receivers (Need Resources)
+                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <a href="{{ url_for('switch_user', username='hope_shelter') }}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">HS</div>
+                            <div class="text-left">
+                                <div class="text-xs font-bold text-slate-900 group-hover:text-blue-700">Hope Community Shelter</div>
+                                <div class="text-[11px] text-slate-500">Needs Food & Winter Clothes</div>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('switch_user', username='david_freshman') }}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 transition group">
+                            <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-sm">DK</div>
+                            <div class="text-left">
+                                <div class="text-xs font-bold text-slate-900 group-hover:text-blue-700">David Kim (Freshman)</div>
+                                <div class="text-[11px] text-slate-500">Needs DSA Books & Laptop</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Admin Section -->
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-700 flex items-center gap-1.5 mb-2">
+                        <i class="bi bi-shield-lock"></i> Administration
+                    </span>
+                    <a href="{{ url_for('switch_user', username='admin') }}" class="flex items-center gap-3 p-3 rounded-xl border border-purple-200 hover:bg-purple-50 transition group">
+                        <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm">SA</div>
+                        <div class="text-left">
+                            <div class="text-xs font-bold text-purple-900 group-hover:text-purple-700">System Admin</div>
+                            <div class="text-[11px] text-purple-600">Full system oversight, logs, and user management</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 text-right">
+                <button class="close-demo-modal px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-20 text-slate-600 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="space-y-3 md:col-span-1">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white text-lg">
+                            <i class="bi bi-box-seam-fill"></i>
+                        </div>
+                        <span class="text-lg font-black tracking-tight text-slate-900">Share<span class="text-emerald-600">Shelf</span></span>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        A web-based platform that connects people who have unused but usable resources with people or organizations that need them. Reducing waste, promoting resource sharing, and saving the planet.
+                    </p>
+                    <div class="flex items-center gap-2 pt-2">
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Python 3.14</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">Flask 3.1</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">SQLite</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">DSA Implementations</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="{{ url_for('dsa_showcase') }}" class="hover:text-emerald-600 transition flex items-center gap-1.5"><i class="bi bi-arrow-right-short text-emerald-600"></i> Max-Heap Priority Queue</a></li>
+                        <li><a href="{{ url_for('dsa_showcase') }}" class="hover:text-emerald-600 transition flex items-center gap-1.5"><i class="bi bi-arrow-right-short text-emerald-600"></i> Trie Prefix Autocomplete</a></li>
+                        <li><a href="{{ url_for('dsa_showcase') }}" class="hover:text-emerald-600 transition flex items-center gap-1.5"><i class="bi bi-arrow-right-short text-emerald-600"></i> Haversine Distance Model</a></li>
+                        <li><a href="{{ url_for('smart_matches') }}" class="hover:text-emerald-600 transition flex items-center gap-1.5"><i class="bi bi-arrow-right-short text-emerald-600"></i> Multi-Criteria Matcher</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Quick Navigation</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="{{ url_for('explore') }}" class="hover:text-emerald-600 transition">Browse Available Resources</a></li>
+                        <li><a href="{{ url_for('smart_matches') }}" class="hover:text-emerald-600 transition">Smart Redistribution Board</a></li>
+                        <li><a href="{{ url_for('impact') }}" class="hover:text-emerald-600 transition">Sustainability & Impact Report</a></li>
+                        <li><a href="{{ url_for('login') }}" class="hover:text-emerald-600 transition">Sign In / Switch Accounts</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Core Philosophy</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        "Reduce waste, promote circular sharing, and ensure useful items reach those who need them instead of being discarded."
+                    </p>
+                    <div class="mt-4 p-3 bg-emerald-50/70 border border-emerald-100 rounded-xl">
+                        <div class="text-[11px] font-semibold text-emerald-900">Zero Waste Network</div>
+                        <div class="text-[10px] text-emerald-700">Connecting schools, restaurants, donors & community NGOs.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+                <p>&copy; {{ now_year }} ShareShelf - Smart Redistribution System. Built with Python & Flask.</p>
+                <div class="flex items-center gap-4">
+                    <span class="flex items-center gap-1 text-emerald-600"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> System Live & Operational</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

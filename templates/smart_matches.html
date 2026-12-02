@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Redistribution Matches | ShareShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 gap-4 mb-8">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
+                    <i class="bi bi-cpu-fill text-emerald-600"></i> Smart Redistribution Engine
+                </span>
+                <span class="text-xs text-slate-400">• Multi-Criteria Optimization</span>
+            </div>
+            <h1 class="text-3xl font-black text-slate-900 mt-1">Algorithmic Supply & Demand Matches</h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Automatically computing optimal matches across active community donations and pending receiver requests.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('dsa_showcase') }}" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1.5">
+                <i class="bi bi-diagram-3-fill"></i>
+                <span>Open DSA Visualizer</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Algorithm Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total System Pairings</span>
+            <div class="text-3xl font-black text-slate-900 font-mono mt-1">{{ pairings|length }}</div>
+            <span class="text-xs text-emerald-600 font-semibold mt-1 inline-block">Score &ge; 45% threshold</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Supply (Items)</span>
+            <div class="text-3xl font-black text-slate-900 font-mono mt-1">{{ total_available }}</div>
+            <span class="text-xs text-slate-500 mt-1 inline-block">Indexed in Prefix Trie</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pending Demands (Needs)</span>
+            <div class="text-3xl font-black text-slate-900 font-mono mt-1">{{ total_pending }}</div>
+            <span class="text-xs text-amber-600 font-semibold mt-1 inline-block">Max-Heap Prioritized</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Optimization Metric</span>
+            <div class="text-xl font-black text-purple-700 font-mono mt-1">Multi-Objective</div>
+            <span class="text-xs text-slate-500 mt-1 inline-block">Cat + Loc + Urg + Qty</span>
+        </div>
+    </div>
+
+    <!-- Section 1: Ranked Smart Pairings -->
+    <div class="mb-14">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-black text-slate-900">Highest-Confidence Redistribution Pairings</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Ranked in descending order by multi-criteria compatibility score.</p>
+            </div>
+            <span class="text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1 rounded-lg border border-slate-200">
+                Formula: 0.35·S_cat + 0.25·S_loc + 0.20·S_urg + 0.20·S_qty
+            </span>
+        </div>
+
+        {% if pairings %}
+            <div class="space-y-6">
+                {% for pair in pairings %}
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:border-emerald-300 transition">
+                        <!-- Top Header Row -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <span class="px-3 py-1 text-xs font-extrabold rounded-full font-mono
+                                    {% if pair.badge_color == 'green' %} bg-emerald-100 text-emerald-800 border border-emerald-200
+                                    {% elif pair.badge_color == 'blue' %} bg-blue-100 text-blue-800 border border-blue-200
+                                    {% else %} bg-amber-100 text-amber-800 border border-amber-200 {% endif %}">
+                                    {{ pair.composite_score }}% {{ pair.match_tier }}
+                                </span>
+                                <span class="text-xs text-slate-500 font-medium flex items-center gap-1">
+                                    <i class="bi bi-geo-alt-fill text-emerald-600"></i>
+                                    <span>Distance: <strong class="text-slate-800">{{ pair.distance_km }} km</strong> (Haversine)</span>
+                                </span>
+                            </div>
+
+                            <a href="{{ url_for('resource_detail', resource_id=pair.resource_id) }}" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition self-start sm:self-auto">
+                                View & Fulfill Match &rarr;
+                            </a>
+                        </div>
+
+                        <!-- Supply vs Demand Comparison Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-5">
+                            <!-- Left: Donated Resource (Supply) -->
+                            <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100">
+                                <div class="flex items-center justify-between text-xs text-emerald-800 font-bold mb-2">
+                                    <span class="flex items-center gap-1.5"><i class="bi bi-box-arrow-up"></i> Available Resource (Supply)</span>
+                                    <span class="bg-emerald-200/60 text-emerald-900 px-2 py-0.5 rounded text-[10px]">{{ pair.resource.category }}</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-sm">{{ pair.resource.title }}</h3>
+                                <div class="text-xs text-slate-600 mt-2 space-y-1">
+                                    <div>Available Supply: <strong class="text-slate-900">{{ pair.resource.quantity }} {{ pair.resource.unit }}</strong></div>
+                                    <div>Condition: <span class="font-semibold">{{ pair.resource.condition }}</span></div>
+                                    <div>Location: {{ pair.resource.city }} (Donor: {{ pair.resource.donor_name }})</div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Receiver Request (Demand) -->
+                            <div class="p-4 rounded-2xl bg-blue-50/50 border border-blue-100">
+                                <div class="flex items-center justify-between text-xs text-blue-800 font-bold mb-2">
+                                    <span class="flex items-center gap-1.5"><i class="bi bi-heart-fill"></i> Community Request (Demand)</span>
+                                    <span class="bg-blue-200/60 text-blue-900 px-2 py-0.5 rounded text-[10px]">
+                                        {{ pair.request.urgency_level }} Urgency
+                                    </span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-sm">{{ pair.request.title }}</h3>
+                                <div class="text-xs text-slate-600 mt-2 space-y-1">
+                                    <div>Quantity Requested: <strong class="text-slate-900">{{ pair.request.quantity_requested }} items</strong></div>
+                                    <div>Beneficiary: <span class="font-semibold">{{ pair.request.receiver_name }}</span></div>
+                                    <div>Location: {{ pair.request.city }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mathematical Score Breakdown Bars -->
+                        <div class="pt-4 border-t border-slate-100">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                                Algorithmic Factor Weights & Score Contributions:
+                            </span>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <div class="text-[10px] text-slate-500">Category Match (35%)</div>
+                                    <div class="font-bold text-slate-900 mt-0.5">+{{ pair.breakdown.category.weighted }} pts</div>
+                                    <div class="text-[10px] text-emerald-600">{{ pair.breakdown.category.status }}</div>
+                                </div>
+
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <div class="text-[10px] text-slate-500">Spatial Proximity (25%)</div>
+                                    <div class="font-bold text-slate-900 mt-0.5">+{{ pair.breakdown.location.weighted }} pts</div>
+                                    <div class="text-[10px] text-blue-600">{{ pair.distance_km }} km away</div>
+                                </div>
+
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <div class="text-[10px] text-slate-500">Urgency Priority (20%)</div>
+                                    <div class="font-bold text-slate-900 mt-0.5">+{{ pair.breakdown.urgency.weighted }} pts</div>
+                                    <div class="text-[10px] text-amber-600">{{ pair.breakdown.urgency.level }}</div>
+                                </div>
+
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <div class="text-[10px] text-slate-500">Quantity Match (20%)</div>
+                                    <div class="font-bold text-slate-900 mt-0.5">+{{ pair.breakdown.quantity.weighted }} pts</div>
+                                    <div class="text-[10px] text-purple-600">{{ pair.breakdown.quantity.status.split('(')[0] }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center text-xs text-slate-400">
+                No active pairings meet the current 45% compatibility threshold. As more donors list items, the matching engine updates in real time.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Section 2: Max-Heap Priority Order for Pending Requests -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-purple-600"></span>
+                    <h2 class="text-xl font-black text-slate-900">Priority Request Queue (Max-Heap Order)</h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Requests sorted by our binary Max-Heap with Anti-Starvation Aging ($Score = BaseUrgency + DaysWaiting \times 5$).
+                </p>
+            </div>
+            <a href="{{ url_for('dsa_showcase') }}" class="text-xs font-bold text-purple-600 hover:underline">
+                View Binary Tree Diagram &rarr;
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                        <th class="pb-3">Rank (Heap)</th>
+                        <th class="pb-3">Request Title</th>
+                        <th class="pb-3">Beneficiary</th>
+                        <th class="pb-3">Urgency Level</th>
+                        <th class="pb-3">Days Waiting</th>
+                        <th class="pb-3">Priority Score</th>
+                        <th class="pb-3 text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for req in prioritized_requests %}
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-3 font-mono font-bold text-slate-400">#{{ loop.index }}</td>
+                            <td class="py-3 font-bold text-slate-900 max-w-xs truncate">{{ req.title }}</td>
+                            <td class="py-3 text-slate-600">{{ req.receiver_name or 'Community Member' }}</td>
+                            <td class="py-3">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold
+                                    {% if req.urgency_level == 'Critical' %} bg-rose-100 text-rose-800
+                                    {% elif req.urgency_level == 'High' %} bg-amber-100 text-amber-800
+                                    {% else %} bg-blue-100 text-blue-800 {% endif %}">
+                                    {{ req.urgency_level }}
+                                </span>
+                            </td>
+                            <td class="py-3 font-mono text-slate-500">{{ req.score_breakdown.days_waiting }} days</td>
+                            <td class="py-3 font-mono font-bold text-purple-700">
+                                {{ req.priority_score }} pts
+                                <span class="text-[10px] text-slate-400 font-normal">({{ req.score_breakdown.base_urgency_score }} + {{ req.score_breakdown.aging_bonus }})</span>
+                            </td>
+                            <td class="py-3 text-right">
+                                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold text-[10px]">
+                                    {{ req.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

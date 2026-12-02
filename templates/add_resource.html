@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Edit Resource' if is_edit else 'List Unused Resource' }} | ShareShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+        <div class="flex items-center gap-3 pb-6 border-b border-slate-100 mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold">
+                <i class="bi bi-box-arrow-up"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+                    {{ 'Edit Resource Details' if is_edit else 'List an Unused Resource for Redistribution' }}
+                </h1>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Items will be automatically indexed into the search Trie and matched with community requests.
+                </p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('edit_resource', resource_id=resource.id) if is_edit else url_for('add_resource') }}" method="POST" class="space-y-6">
+            <!-- Title -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Item Title / Name *</label>
+                <input type="text" name="title" required value="{{ resource.title if is_edit else '' }}"
+                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                       placeholder="e.g. Data Structures and Algorithms in Python (4th Edition)">
+            </div>
+
+            <!-- Category & Condition -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+                    <select name="category" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        {% for cat in categories %}
+                            <option value="{{ cat.name }}" {{ 'selected' if is_edit and resource.category == cat.name else '' }}>
+                                {{ cat.name }} ({{ cat.desc }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Item Condition *</label>
+                    <select name="condition" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Brand New" {{ 'selected' if is_edit and resource.condition == 'Brand New' else '' }}>Brand New (Unopened / Fresh)</option>
+                        <option value="Like New" {{ 'selected' if is_edit and resource.condition == 'Like New' else '' }}>Like New (No visible wear)</option>
+                        <option value="Gently Used" {{ 'selected' if is_edit and resource.condition == 'Gently Used' else '' }}>Gently Used (Great condition)</option>
+                        <option value="Good" {{ 'selected' if is_edit and resource.condition == 'Good' else 'selected' }}>Good (Fully functional, normal use)</option>
+                        <option value="Functional" {{ 'selected' if is_edit and resource.condition == 'Functional' else '' }}>Functional (Usable condition)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Quantity & Unit -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Quantity Available *</label>
+                    <input type="number" name="quantity" min="1" required value="{{ resource.quantity if is_edit else 1 }}"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Measurement Unit</label>
+                    <input type="text" name="unit" value="{{ resource.unit if is_edit else 'items' }}"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="e.g. books, servings, laptops, boxes, pairs">
+                </div>
+            </div>
+
+            <!-- Location / City (for Haversine matching) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">City / Town *</label>
+                    <input type="text" name="city" required value="{{ resource.city if is_edit else (user.city if user else 'New York') }}"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="e.g. New York, Brooklyn, Delhi">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Specific Pickup Location / Street</label>
+                    <input type="text" name="address" value="{{ resource.address if is_edit else (user.address if user else '') }}"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="e.g. Campus Student Union, Room 402">
+                </div>
+            </div>
+
+            <!-- Urgency / Expiry (Important for food & winter relief) -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Urgency or Best-Before / Availability Window</label>
+                <input type="text" name="urgency_or_expiry" value="{{ resource.urgency_or_expiry if is_edit else '' }}"
+                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                       placeholder="e.g. 'Expires in 36 hours', 'Available weekdays 9am-5pm', 'Ready immediately'">
+            </div>
+
+            <!-- Image URL -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Photo / Image URL (Optional)</label>
+                <input type="url" name="image_url" value="{{ resource.image_url if is_edit else '' }}"
+                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                       placeholder="https://images.unsplash.com/... (leave empty for automatic category graphic)">
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Detailed Description & Specifications</label>
+                <textarea name="description" rows="4"
+                          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          placeholder="Provide any details about the item's condition, included accessories, or instructions for recipients...">{{ resource.description if is_edit else '' }}</textarea>
+            </div>
+
+            {% if is_edit %}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                    <select name="status" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Available" {{ 'selected' if resource.status == 'Available' else '' }}>Available</option>
+                        <option value="Reserved" {{ 'selected' if resource.status == 'Reserved' else '' }}>Reserved</option>
+                        <option value="In Transit" {{ 'selected' if resource.status == 'In Transit' else '' }}>In Transit</option>
+                        <option value="Distributed" {{ 'selected' if resource.status == 'Distributed' else '' }}>Distributed / Completed</option>
+                        <option value="Cancelled" {{ 'selected' if resource.status == 'Cancelled' else '' }}>Cancelled</option>
+                    </select>
+                </div>
+            {% endif %}
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a href="{{ url_for('donor_dashboard') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md hover:shadow-lg transition">
+                    {{ 'Update Resource' if is_edit else 'Publish Resource Listing' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

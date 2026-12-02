@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareShelf | Classroom Presentation Deck</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .slide { display: none; }
+        .slide.active { display: flex; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col justify-between overflow-hidden select-none">
+
+    <!-- Top Control Bar -->
+    <header class="h-14 border-b border-slate-800 bg-slate-900/80 px-6 flex items-center justify-between z-50">
+        <div class="flex items-center gap-3">
+            <a href="/" class="flex items-center gap-2 hover:opacity-80 transition text-sm">
+                <div class="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">
+                    <i class="bi bi-box-seam-fill"></i>
+                </div>
+                <span class="font-extrabold tracking-tight">Share<span class="text-emerald-500">Shelf</span></span>
+            </a>
+            <span class="text-slate-500 text-xs">|</span>
+            <span class="text-xs text-slate-400 font-medium">Classroom Project Defense Deck</span>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs">
+            <span id="slide-indicator" class="font-mono bg-slate-800 px-3 py-1 rounded-full text-emerald-400 font-bold border border-slate-700">
+                Slide 1 / 14
+            </span>
+            <button id="toggle-notes-btn" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 font-semibold border border-slate-700 transition flex items-center gap-1.5">
+                <i class="bi bi-card-text text-amber-400"></i>
+                <span>Speaker Notes (N)</span>
+            </button>
+            <button id="fullscreen-btn" class="p-1.5 text-slate-400 hover:text-white transition" title="Toggle Fullscreen">
+                <i class="bi bi-fullscreen text-base"></i>
+            </button>
+            <a href="/" class="text-slate-400 hover:text-white transition text-xs font-semibold">
+                Exit to Website &rarr;
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Slide Stage -->
+    <main class="flex-1 relative flex items-center justify-center p-6 sm:p-12">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide active w-full max-w-5xl flex-col items-center text-center animate-fade-in"
+             data-notes="Good morning everyone! Today I am presenting ShareShelf, a smart redistribution platform built with Python and Flask. Its goal is to eliminate waste and connect unused items like books, food, electronics, and clothes with people who need them. Most importantly, it is powered by real Data Structures and Algorithms including Max-Heap, Trie, and Haversine geospatial proximity.">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold mb-6">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>COLLEGE DSA & WEB DEV PROJECT DEFENSE</span>
+            </div>
+            <h1 class="text-5xl sm:text-6xl font-black tracking-tight text-white leading-tight">
+                Share<span class="text-emerald-500">Shelf</span>
+            </h1>
+            <p class="text-2xl text-slate-300 font-semibold mt-3">
+                Smart Redistribution System for Unused Resources
+            </p>
+            <p class="text-base text-slate-400 mt-4 max-w-2xl leading-relaxed">
+                A circular economy platform powered by <strong>Python, Flask</strong>, and <strong>Core DSA</strong> (Max-Heap Priority Queue, Prefix Trie, and Haversine Distance).
+            </p>
+            <div class="mt-8 flex items-center gap-3 text-xs font-mono text-slate-400 bg-slate-900 px-5 py-2.5 rounded-xl border border-slate-800">
+                <span>Frontend: Tailwind CSS</span>
+                <span>•</span>
+                <span>Backend: Python / Flask</span>
+                <span>•</span>
+                <span>Database: SQLite</span>
+                <span>•</span>
+                <span>DSA: 4 Core Modules</span>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Problem -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="Let's look at why this project is necessary. Every semester, students finish exams and their expensive 60-dollar textbooks sit idle on shelves. Meanwhile, new students cannot afford them. Bakeries throw away fresh unsold bread at 9 PM while homeless shelters struggle for breakfast meals. Companies replace laptops that underfunded schools need. These items are usable, but there is no smart bridge connecting donors and receivers.">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">The Problem</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Why Useful Items End Up In Landfills</h2>
+            <p class="text-sm text-slate-400 mt-2">Millions of functional items are discarded daily because there is no platform connecting donors and seekers.</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8">
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-3xl mb-3">📚</div>
+                    <div class="font-bold text-white text-base">Semester Books</div>
+                    <p class="text-xs text-slate-400 mt-2">Senior students graduate with textbooks sitting idle while juniors struggle to afford them.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-3xl mb-3">🍲</div>
+                    <div class="font-bold text-white text-base">Surplus Food</div>
+                    <p class="text-xs text-slate-400 mt-2">Bakeries and restaurants discard fresh, unexpired food daily while shelters need meals.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-3xl mb-3">💻</div>
+                    <div class="font-bold text-white text-base">Office Electronics</div>
+                    <p class="text-xs text-slate-400 mt-2">Companies upgrade laptops, leaving working hardware in storerooms instead of classrooms.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-3xl mb-3">👕</div>
+                    <div class="font-bold text-white text-base">Winter Clothes</div>
+                    <p class="text-xs text-slate-400 mt-2">Warm jackets stay in closets during freezing cold snaps while unhoused neighbors shiver.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Solution -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="ShareShelf is our solution. It is a web platform that enables anyone to list an unused resource in under 60 seconds. Receivers can browse or post custom requests. But unlike Craigslist or OLX, ShareShelf doesn't just display lists—it uses algorithms to match people based on category, urgency, proximity, and quantity.">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">The Solution</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">What is ShareShelf?</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8">
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+                    <h3 class="font-bold text-xl text-emerald-400">Core Objectives</h3>
+                    <ul class="space-y-3 text-sm text-slate-300">
+                        <li class="flex items-start gap-2"><i class="bi bi-check-circle-fill text-emerald-500 mt-0.5"></i> <span><strong>Divert Waste:</strong> Prevent functional goods from entering municipal landfills.</span></li>
+                        <li class="flex items-start gap-2"><i class="bi bi-check-circle-fill text-emerald-500 mt-0.5"></i> <span><strong>Equal Access:</strong> Provide course materials and electronics to underprivileged students.</span></li>
+                        <li class="flex items-start gap-2"><i class="bi bi-check-circle-fill text-emerald-500 mt-0.5"></i> <span><strong>Emergency Relief:</strong> Dispatch food and winter warmth within hours.</span></li>
+                    </ul>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-emerald-950/40 border border-emerald-500/30 space-y-4">
+                    <h3 class="font-bold text-xl text-white">How It Differentiates</h3>
+                    <ul class="space-y-3 text-sm text-slate-300">
+                        <li class="flex items-start gap-2"><i class="bi bi-lightning-charge-fill text-amber-400 mt-0.5"></i> <span><strong>Not Just A List:</strong> Algorithms score matches automatically from 0% to 100%.</span></li>
+                        <li class="flex items-start gap-2"><i class="bi bi-lightning-charge-fill text-amber-400 mt-0.5"></i> <span><strong>Urgency Prioritized:</strong> Critical needs jump ahead of casual requests.</span></li>
+                        <li class="flex items-start gap-2"><i class="bi bi-lightning-charge-fill text-amber-400 mt-0.5"></i> <span><strong>Hyperlocal:</strong> Haversine proximity keeps transactions neighborhood-friendly.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Three Participants -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="The architecture has three main participants: The Donor, who has extra items and wants to help; the ShareShelf System, which is the algorithmic brain that organizes, indexes, and calculates matches; and the Receiver, who can be an individual, a student, or a verified NGO like a community shelter.">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Architecture</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">The Three Main Participants</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8">
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 text-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="bi bi-person-heart"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-white">1. The Donor</h3>
+                    <p class="text-xs text-slate-400 mt-2">A student, restaurant, or business owner who posts unused resources with condition, quantity, and location.</p>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-purple-950/40 border-2 border-purple-500/50 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-purple-500 text-white text-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-purple-500/30">
+                        <i class="bi bi-cpu-fill"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-white">2. ShareShelf Brain</h3>
+                    <p class="text-xs text-slate-300 mt-2">Indexes in Prefix Trie, prioritizes in Max-Heap, computes Haversine distance, and suggests best pairings.</p>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-500/20 text-blue-400 text-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-white">3. The Receiver</h3>
+                    <p class="text-xs text-slate-400 mt-2">A student, individual, or non-profit organization requesting resources with an urgency rating.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: 7-Step Process -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="Here is the complete working process in 7 simple steps: Donor registers, adds unused resource details, system stores and indexes it, receiver searches or posts a need, our smart matching algorithm finds the pairing, donor accepts the request, and the resource is exchanged with impact logged in our ledger.">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Workflow</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">7-Step Complete Working Process</h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8 text-xs">
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-emerald-400 font-bold mb-1">01. Register</div>
+                    <div class="font-semibold text-white">Donor signs up</div>
+                    <div class="text-slate-500 mt-1">Selects role as community donor.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-emerald-400 font-bold mb-1">02. Add Resource</div>
+                    <div class="font-semibold text-white">Lists item details</div>
+                    <div class="text-slate-500 mt-1">Category, quantity, condition, town.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-emerald-400 font-bold mb-1">03. Store & Index</div>
+                    <div class="font-semibold text-white">System indexes item</div>
+                    <div class="text-slate-500 mt-1">Trie prefix tree & GPS coords.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-emerald-400 font-bold mb-1">04. Search & Request</div>
+                    <div class="font-semibold text-white">Receiver applies</div>
+                    <div class="text-slate-500 mt-1">Finds item or posts custom need.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-purple-900/60 border border-purple-500/50">
+                    <div class="text-purple-300 font-bold mb-1">05. Smart Match</div>
+                    <div class="font-semibold text-white">Algorithms pair them</div>
+                    <div class="text-purple-200 mt-1">Scores Category + Distance + Urgency.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-emerald-400 font-bold mb-1">06. Acceptance</div>
+                    <div class="font-semibold text-white">Donor accepts</div>
+                    <div class="text-slate-500 mt-1">Item reserved for handover.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 col-span-2">
+                    <div class="text-emerald-400 font-bold mb-1">07. Exchanged & Tracked</div>
+                    <div class="font-semibold text-white">Delivery confirmed & impact counted</div>
+                    <div class="text-slate-500 mt-1">Ledger updates total kilograms of landfill waste avoided and CO2 emissions saved.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Why DSA? -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="Now, the most important part of our project: Why did we implement Data Structures and Algorithms instead of building just another normal CRUD website? In a basic website, search uses slow SQL LIKE scans, requests are strictly First-Come First-Served, and distance is ignored. If an emergency shelter asks for food, a basic website queues them behind someone asking for a comic book. DSA solves all of this!">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Computer Science Excellence</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Why Normal Websites Fail & Why We Need DSA</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8">
+                <div class="p-6 rounded-3xl bg-red-950/20 border border-red-500/30">
+                    <h3 class="font-bold text-red-400 text-lg flex items-center gap-2"><i class="bi bi-x-circle-fill"></i> Normal CRUD Limitations</h3>
+                    <ul class="space-y-3 text-xs text-slate-300 mt-4">
+                        <li><strong>First-Come First-Served (FIFO):</strong> Critical requests wait behind casual requests.</li>
+                        <li><strong>Starvation:</strong> Older requests are often buried on page 10 and never fulfilled.</li>
+                        <li><strong>Slow Search:</strong> Scanning database strings one-by-one is slow as thousands of items are added.</li>
+                        <li><strong>No Spatial Sense:</strong> Ignores geographical distance, matching people 300 km away.</li>
+                    </ul>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-emerald-950/30 border border-emerald-500/40">
+                    <h3 class="font-bold text-emerald-400 text-lg flex items-center gap-2"><i class="bi bi-check-circle-fill"></i> ShareShelf with DSA</h3>
+                    <ul class="space-y-3 text-xs text-slate-300 mt-4">
+                        <li><strong>Max-Heap:</strong> Urgent emergency requests jump to the root in O(log N) time.</li>
+                        <li><strong>Anti-Starvation Aging:</strong> Older requests gain points so they don't wait forever.</li>
+                        <li><strong>Prefix Trie:</strong> O(L) instant autocomplete directly in memory.</li>
+                        <li><strong>Haversine Formula:</strong> True spherical distance calculation in kilometers.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Max-Heap -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="Let's look at Data Structure Number 1: The Max-Heap Priority Queue. Every request has a Priority Score computed as: Urgency Base Weight plus Days Waiting times 5. Critical is 100, High is 75, Medium is 45, and Low is 20. But here is the genius part: the Aging Bonus. If a Medium request waits 10 days, it gains 50 points, meaning it reaches 95 points and graduates to the front of the queue. This prevents starvation!">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">DSA Module 1</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Max-Heap Priority Queue & Anti-Starvation Aging</h2>
+
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 font-mono text-xs mt-6 text-slate-300">
+                <span class="text-purple-400 font-bold">// Priority Equation</span><br>
+                <span class="text-xl text-white font-bold">PriorityScore = UrgencyBaseWeight + (DaysWaiting &times; 5.0)</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 text-xs">
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <h4 class="font-bold text-amber-400 text-sm mb-2">Urgency Weights</h4>
+                    <p class="text-slate-400 leading-relaxed">
+                        • Critical = 100 pts<br>
+                        • High = 75 pts<br>
+                        • Medium = 45 pts<br>
+                        • Low = 20 pts
+                    </p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <h4 class="font-bold text-emerald-400 text-sm mb-2">Anti-Starvation Aging</h4>
+                    <p class="text-slate-400 leading-relaxed">
+                        Every day waiting adds <strong>+5 points</strong>. A Medium request waiting 10 days gains 50 points (45 + 50 = 95), rising to Critical rank!
+                    </p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <h4 class="font-bold text-blue-400 text-sm mb-2">Heap Complexity</h4>
+                    <p class="text-slate-400 leading-relaxed">
+                        • Insert: <strong>O(log N)</strong><br>
+                        • Pop Root: <strong>O(log N)</strong><br>
+                        • Peek Max: <strong>O(1)</strong><br>
+                        Stored as array: Parent=(i-1)//2
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Trie -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="Our second data structure is the Prefix Trie. Instead of searching a database with slow wildcard scans, each character forms a path in a tree. When a user types 'b-o-o', the Trie navigates 3 nodes and immediately returns all textbook resources. It takes O(L) time where L is the query length, so whether we have 10 items or 1 million items, the search takes just 3 node hops!">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">DSA Module 2</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Prefix Trie: Sub-Millisecond Search Autocomplete</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8">
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4 text-xs">
+                    <h3 class="font-bold text-base text-emerald-400">Tree Traversal Concept</h3>
+                    <p class="text-slate-300 leading-relaxed">
+                        Each node represents a character. Resource IDs are indexed at word terminations.
+                    </p>
+                    <div class="p-4 bg-slate-950 rounded-xl font-mono text-[11px] text-emerald-300">
+                        Root<br>
+                        ├── 'b' ── 'o' ── 'o' ── 'k' [IDs: #1, #2]<br>
+                        ├── 'l' ── 'a' ── 'p' ── 't' [IDs: #5]<br>
+                        └── 'f' ── 'o' ── 'o' ── 'd' [IDs: #3, #4]
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-3 text-xs">
+                    <h3 class="font-bold text-base text-white">Why It Beats Normal SQL</h3>
+                    <div class="p-3 bg-slate-950 rounded-xl">
+                        <span class="text-emerald-400 font-bold">Trie Search Time: O(L)</span>
+                        <p class="text-slate-400 mt-1">Depends only on length of typed word (e.g. 3 hops for 'lap').</p>
+                    </div>
+                    <div class="p-3 bg-slate-950 rounded-xl">
+                        <span class="text-red-400 font-bold">SQL LIKE Scan: O(N)</span>
+                        <p class="text-slate-400 mt-1">Must check every single record in the database from 1 to N.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Haversine -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="Our third pillar is the Haversine Great-Circle formula. Because the Earth is spherical, flat-plane distance formulas give false results. Haversine calculates spherical distance using latitude and longitude with radius 6371 km. Then, we apply an exponential decay formula so nearby donors within 1 to 5 kilometers receive top scores, minimizing travel and courier hassle.">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-400">DSA Module 3</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Haversine Great-Circle Geospatial Formula</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8 text-xs">
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-3 font-mono">
+                    <h3 class="font-bold text-blue-400 text-sm font-sans">Spherical Trigonometry</h3>
+                    <p class="text-slate-300">
+                        a = sin²(Δφ/2) + cos(φ1)·cos(φ2)·sin²(Δλ/2)<br>
+                        c = 2 · atan2(√a, √(1-a))<br>
+                        <strong>Distance = R · c</strong> (R = 6,371 km)
+                    </p>
+                    <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 font-sans">
+                        Calculates actual curved distance over Earth's surface between donor and recipient coordinates.
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-3">
+                    <h3 class="font-bold text-white text-sm">Exponential Proximity Decay</h3>
+                    <p class="font-mono text-emerald-400 font-bold text-sm">Score = 100 &times; exp(-Distance / 14 km)</p>
+                    <ul class="space-y-1.5 text-slate-300 text-xs">
+                        <li>• Walking Distance (&lt; 1 km): <strong class="text-emerald-400">94%</strong></li>
+                        <li>• Across Neighborhood (~4 km): <strong class="text-emerald-400">75%</strong></li>
+                        <li>• Across Town (~10 km): <strong class="text-amber-400">49%</strong></li>
+                        <li>• Far Distances (&gt; 50 km): <strong class="text-slate-500">Decays to ~5%</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: Smart Match Formula -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="Now we combine everything into our Smart Matching Engine. The formula evaluates 4 factors with weights: Category Match is 35%, Location Proximity is 25%, Urgency Priority is 20%, and Quantity Sufficiency is 20%. This produces a deterministic score from 0 to 100%. If an item is an exact book match, 3 km away, for a high-urgency student request, it scores above 90% and is highlighted as an Excellent Match.">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Integration</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Multi-Criteria Smart Matching Formula</h2>
+
+            <div class="p-5 rounded-2xl bg-emerald-950/60 border border-emerald-500/50 font-mono text-xs mt-6 text-white text-center">
+                <span class="text-base font-bold">FinalScore = (0.35 &times; S_cat) + (0.25 &times; S_loc) + (0.20 &times; S_urg) + (0.20 &times; S_qty)</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-xs">
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="font-bold text-emerald-400 mb-1">Category (35%)</div>
+                    <div class="text-slate-400">Exact match = 100 pts. Cross-compatible = 60 pts. Mismatch = 10 pts.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="font-bold text-blue-400 mb-1">Location (25%)</div>
+                    <div class="text-slate-400">From Haversine exponential curve. Closer = higher score.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="font-bold text-amber-400 mb-1">Urgency (20%)</div>
+                    <div class="text-slate-400">Critical = 100, High = 85, Medium = 60, Low = 35.</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="font-bold text-purple-400 mb-1">Quantity (20%)</div>
+                    <div class="text-slate-400">Full supply coverage = 100 pts. Partial = (Avail / Req) &times; 100.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: Impact -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="ShareShelf also features a live Impact Dashboard. Every time an item is marked as delivered, the sustainability ledger updates. It tracks the physical kilograms of waste diverted from landfills, the carbon emissions saved by not manufacturing a new item, and the economic value preserved for families and charities.">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sustainability</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Real-Time Impact & Sustainability Dashboard</h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 text-center">
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800">
+                    <div class="text-3xl font-black text-white font-mono">60+</div>
+                    <div class="text-xs font-bold text-emerald-400 mt-2">Items Shared</div>
+                    <div class="text-[10px] text-slate-500 mt-1">Textbooks, meals & coats</div>
+                </div>
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800">
+                    <div class="text-3xl font-black text-emerald-400 font-mono">168+ kg</div>
+                    <div class="text-xs font-bold text-slate-300 mt-2">Landfill Diverted</div>
+                    <div class="text-[10px] text-slate-500 mt-1">Physical mass saved</div>
+                </div>
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800">
+                    <div class="text-3xl font-black text-blue-400 font-mono">276+ kg</div>
+                    <div class="text-xs font-bold text-slate-300 mt-2">CO₂e Avoided</div>
+                    <div class="text-[10px] text-slate-500 mt-1">Carbon offset equivalent</div>
+                </div>
+                <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800">
+                    <div class="text-3xl font-black text-amber-400 font-mono">$1,080+</div>
+                    <div class="text-xs font-bold text-slate-300 mt-2">Economic Value</div>
+                    <div class="text-[10px] text-slate-500 mt-1">Saved by community</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Demo Accounts -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="To make testing effortless for professors and reviewers, our system includes a 1-click Role Switcher in the top navigation bar. You can test as Alex Rivera donating textbooks, Chef Marcus donating bakery food, Hope Shelter requesting meals with Critical urgency, or System Admin inspecting the full audit log.">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Live Demonstration</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Pre-Seeded Demo Accounts for Evaluation</h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 text-xs">
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-emerald-400 font-bold mb-1">Donor (Student)</div>
+                    <div class="font-bold text-white text-sm">Alex Rivera</div>
+                    <div class="text-slate-400 mt-2">Donates CS textbooks and engineering study guides.</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-amber-400 font-bold mb-1">Donor (Food)</div>
+                    <div class="font-bold text-white text-sm">Green Garden Bistro</div>
+                    <div class="text-slate-400 mt-2">Donates surplus bakery sourdough bread and meals.</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-blue-400 font-bold mb-1">Receiver (NGO)</div>
+                    <div class="font-bold text-white text-sm">Hope Shelter</div>
+                    <div class="text-slate-400 mt-2">Requests urgent breakfast food and winter coats.</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-purple-400 font-bold mb-1">Administrator</div>
+                    <div class="font-bold text-white text-sm">System Admin</div>
+                    <div class="text-slate-400 mt-2">Oversees all accounts, listings, and distribution logs.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: Future Scope -->
+        <div class="slide w-full max-w-5xl flex-col"
+             data-notes="Looking forward, ShareShelf has strong potential for future scaling: integrating automated couriers like Uber Direct for doorstep pickup, building a mobile app with push notifications, smart IoT donation bins with weight sensors on campus, and community karma badges for volunteer recognition.">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Future Roadmap</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-white mt-1">Future Scope & Platform Scaling</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 text-xs">
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-emerald-400 font-bold text-sm mb-1">🚚 Courier API Integration</div>
+                    <p class="text-slate-400">Partnering with local courier APIs to automate pickup and delivery straight from donor doorstep to shelter.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-blue-400 font-bold text-sm mb-1">📱 Mobile App with Push Notifications</div>
+                    <p class="text-slate-400">Instant smartphone alerts when an item matching your needed category is listed within 2 km.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-purple-400 font-bold text-sm mb-1">📶 Smart IoT Donation Dropboxes</div>
+                    <p class="text-slate-400">Campus dropboxes equipped with load cells that automatically list books or food upon deposit.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <div class="text-amber-400 font-bold text-sm mb-1">🏆 Volunteer Karma & Hours</div>
+                    <p class="text-slate-400">Official community service certificate generation for university students and corporate CSR.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: Conclusion & Q&A -->
+        <div class="slide w-full max-w-5xl flex-col items-center text-center"
+             data-notes="In conclusion, ShareShelf demonstrates how Python, Flask, and core Data Structures can solve real-world problems. We aren't just building a website; we are building a zero-waste, socially impactful community network. Thank you for your time, and I am now ready for your questions!">
+            <div class="w-16 h-16 rounded-3xl bg-emerald-500/20 text-emerald-400 text-3xl flex items-center justify-center mb-6">
+                <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <h2 class="text-4xl sm:text-5xl font-black text-white">Thank You!</h2>
+            <p class="text-lg text-emerald-400 font-semibold mt-2">Questions & Discussion Welcome</p>
+            <div class="mt-8 p-6 bg-slate-900 rounded-3xl border border-slate-800 max-w-xl text-left text-xs text-slate-300 space-y-2">
+                <div class="font-bold text-white text-sm mb-2">Summary of Core Tech Implemented:</div>
+                <div>• <strong>Python & Flask</strong> backend with clean REST architecture.</div>
+                <div>• <strong>Max-Heap</strong> for priority scheduling with Anti-Starvation Aging.</div>
+                <div>• <strong>Prefix Trie</strong> for lightning-fast O(L) search autocomplete.</div>
+                <div>• <strong>Haversine Formula</strong> for spherical proximity matching.</div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Speaker Notes Drawer (Toggled by Button or 'N') -->
+    <div id="speaker-notes-box" class="hidden bg-slate-900 border-t border-slate-800 p-4 px-8 z-40">
+        <div class="flex items-center justify-between text-xs text-amber-400 font-bold mb-1">
+            <span class="flex items-center gap-1.5"><i class="bi bi-mic-fill"></i> Speaker Notes / What to Say in Class</span>
+            <span class="text-slate-500 text-[10px]">Press 'N' to close</span>
+        </div>
+        <p id="speaker-notes-text" class="text-xs text-slate-200 leading-relaxed font-mono">
+            Loading notes...
+        </p>
+    </div>
+
+    <!-- Bottom Controls & Navigation -->
+    <footer class="h-16 border-t border-slate-800 bg-slate-900/60 px-6 flex items-center justify-between z-50">
+        <div class="text-xs text-slate-400 flex items-center gap-3">
+            <span>Use <kbd class="px-2 py-0.5 bg-slate-800 rounded border border-slate-700 text-white font-mono">&larr;</kbd> <kbd class="px-2 py-0.5 bg-slate-800 rounded border border-slate-700 text-white font-mono">&rarr;</kbd> to navigate</span>
+            <span>•</span>
+            <span>Press <kbd class="px-2 py-0.5 bg-slate-800 rounded border border-slate-700 text-white font-mono">N</kbd> for Speaker Notes</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="prev-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 transition flex items-center gap-1">
+                <i class="bi bi-chevron-left"></i> Previous
+            </button>
+            <button id="next-btn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition flex items-center gap-1 shadow-md shadow-emerald-600/20">
+                Next <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Slide Engine Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            let currentSlide = 0;
+
+            const indicator = document.getElementById('slide-indicator');
+            const notesBox = document.getElementById('speaker-notes-box');
+            const notesText = document.getElementById('speaker-notes-text');
+            const toggleNotesBtn = document.getElementById('toggle-notes-btn');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+            function showSlide(index) {
+                if (index < 0) index = 0;
+                if (index >= totalSlides) index = totalSlides - 1;
+
+                slides.forEach(s => s.classList.remove('active'));
+                slides[index].classList.add('active');
+                currentSlide = index;
+
+                indicator.textContent = `Slide ${index + 1} / ${totalSlides}`;
+                
+                // Update speaker notes
+                const note = slides[index].getAttribute('data-notes') || 'No notes for this slide.';
+                notesText.textContent = note;
+
+                prevBtn.disabled = (index === 0);
+                prevBtn.style.opacity = (index === 0) ? '0.5' : '1';
+
+                nextBtn.textContent = (index === totalSlides - 1) ? 'Finish' : 'Next';
+            }
+
+            prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+            nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                    showSlide(currentSlide + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    showSlide(currentSlide - 1);
+                } else if (e.key === 'n' || e.key === 'N') {
+                    notesBox.classList.toggle('hidden');
+                } else if (e.key === 'f' || e.key === 'F') {
+                    toggleFullScreen();
+                }
+            });
+
+            toggleNotesBtn.addEventListener('click', () => {
+                notesBox.classList.toggle('hidden');
+            });
+
+            function toggleFullScreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {});
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                }
+            }
+            fullscreenBtn.addEventListener('click', toggleFullScreen);
+
+            // Initialize slide 1
+            showSlide(0);
+        });
+    </script>
+</body>
+</html>

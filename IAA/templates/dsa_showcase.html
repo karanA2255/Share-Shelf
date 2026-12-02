@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+
+{% block title %}DSA Implementation & Visualizer | ShareShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-10 text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold mb-3">
+            <i class="bi bi-diagram-3-fill"></i>
+            <span>Computer Science & Algorithms Architecture</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            Data Structures & Algorithms Showcase
+        </h1>
+        <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+            ShareShelf is powered by concrete Data Structures and Algorithms designed from first principles:
+            a custom <strong>Max-Heap</strong> for priority scheduling, a <strong>Trie</strong> for prefix lookup,
+            and the <strong>Haversine Formula</strong> for geospatial optimization.
+        </p>
+    </div>
+
+    <!-- Quick Navigation to 4 Core DSA Pillars -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+        <a href="#pillar-heap" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-purple-500 hover:shadow-md transition">
+            <span class="text-xs font-mono font-bold text-purple-600">01 / Priority Queue</span>
+            <div class="text-sm font-bold text-slate-900 mt-1">Binary Max-Heap</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">O(log N) scheduling & aging</div>
+        </a>
+
+        <a href="#pillar-trie" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-500 hover:shadow-md transition">
+            <span class="text-xs font-mono font-bold text-emerald-600">02 / Search Index</span>
+            <div class="text-sm font-bold text-slate-900 mt-1">Prefix Trie</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">O(L) term autocomplete</div>
+        </a>
+
+        <a href="#pillar-haversine" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-blue-500 hover:shadow-md transition">
+            <span class="text-xs font-mono font-bold text-blue-600">03 / Geospatial</span>
+            <div class="text-sm font-bold text-slate-900 mt-1">Haversine Model</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Spherical trigonometry</div>
+        </a>
+
+        <a href="#pillar-matching" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-amber-500 hover:shadow-md transition">
+            <span class="text-xs font-mono font-bold text-amber-600">04 / Multi-Criteria</span>
+            <div class="text-sm font-bold text-slate-900 mt-1">Smart Matcher</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Interactive sandbox calc</div>
+        </a>
+    </div>
+
+    <!-- PILLAR 1: Max-Heap Priority Queue -->
+    <div id="pillar-heap" class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm mb-12">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4 mb-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-700 font-mono">Algorithm 01</span>
+                <h2 class="text-2xl font-black text-slate-900 mt-1">Max-Heap Priority Queue with Anti-Starvation Aging</h2>
+                <p class="text-xs text-slate-500 mt-1">
+                    Resource requests are inserted into an array-based complete binary tree. Highest priority requests stay at root (index 0).
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-xs font-mono font-bold">
+                    Heap Insert: O(log N)
+                </span>
+                <span class="px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-xs font-mono font-bold">
+                    Peek Max: O(1)
+                </span>
+            </div>
+        </div>
+
+        <!-- Aging Policy Formula Callout -->
+        <div class="bg-slate-900 text-slate-200 p-6 rounded-2xl font-mono text-xs mb-8 border border-slate-800">
+            <div class="text-purple-400 font-bold mb-2">// Mathematical Priority Function with Aging to Prevent Starvation</div>
+            <div class="text-sm text-white font-bold">
+                PriorityScore = UrgencyBaseWeight + (DaysWaiting &times; AgingBonusFactor)
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-[11px] text-slate-400 pt-4 border-t border-slate-800">
+                <div>
+                    <span class="text-purple-300 font-bold">Urgency Weights:</span><br>
+                    Critical = 100 pts | High = 75 pts | Medium = 45 pts | Low = 20 pts
+                </div>
+                <div>
+                    <span class="text-purple-300 font-bold">Aging Policy:</span><br>
+                    AgingBonusFactor = +5.0 pts per day waiting in queue.<br>
+                    <span class="text-emerald-400">Result: An older low/medium request will naturally graduate to critical priority without starvation!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visual Heap Tree Representation -->
+        <div class="mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-3">
+                Live Heap Tree Node Structure (Array Indices & Links):
+            </span>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {% for node in heap_tree %}
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-purple-400 transition font-mono text-xs heap-node">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-200 text-[10px]">
+                            <span class="font-bold text-purple-700">Index [{{ node.index }}] - Level {{ node.level }}</span>
+                            <span class="text-slate-400">
+                                {% if node.index == 0 %} Root (Max) {% else %} Parent: [{{ node.parent_index }}] {% endif %}
+                            </span>
+                        </div>
+                        <div class="font-bold text-slate-900 text-xs mt-2 truncate">{{ node.title }}</div>
+                        <div class="mt-2 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold
+                                {% if node.urgency == 'Critical' %} bg-rose-100 text-rose-800
+                                {% elif node.urgency == 'High' %} bg-amber-100 text-amber-800
+                                {% else %} bg-blue-100 text-blue-800 {% endif %}">
+                                {{ node.urgency }}
+                            </span>
+                            <span class="font-bold text-purple-700">{{ node.score }} pts</span>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-slate-200 text-[10px] text-slate-400 flex justify-between">
+                            <span>Left: {{ '[' ~ node.left_child_index ~ ']' if node.left_child_index is not none else 'None' }}</span>
+                            <span>Right: {{ '[' ~ node.right_child_index ~ ']' if node.right_child_index is not none else 'None' }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- PILLAR 2: Prefix Trie (Search Index) -->
+    <div id="pillar-trie" class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm mb-12">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4 mb-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 font-mono">Algorithm 02</span>
+                <h2 class="text-2xl font-black text-slate-900 mt-1">Trie (Prefix Tree) Indexing for Instant Autocomplete</h2>
+                <p class="text-xs text-slate-500 mt-1">
+                    Multi-token indexing across resource names, categories, and tags. Enables sub-millisecond search prefix lookups.
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-mono font-bold">
+                    Search Time: O(L)
+                </span>
+                <span class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-mono font-bold">
+                    Space: O(Alphabet &times; N)
+                </span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                <div class="text-3xl font-black text-emerald-600 font-mono">{{ trie_stats.total_nodes }}</div>
+                <div class="text-xs font-medium text-slate-500 mt-1">Total Trie Nodes in Memory</div>
+            </div>
+            <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                <div class="text-3xl font-black text-slate-900 font-mono">{{ trie_stats.total_indexed_items }}</div>
+                <div class="text-xs font-medium text-slate-500 mt-1">Active Resources Indexed</div>
+            </div>
+            <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                <div class="text-xs font-mono font-bold text-slate-800 break-words mt-2">
+                    {{ trie_stats.root_branches|join(', ') }}
+                </div>
+                <div class="text-xs font-medium text-slate-500 mt-2">Root Character Branches</div>
+            </div>
+        </div>
+
+        <!-- Live Trie Interactive Demo Box -->
+        <div class="p-6 bg-emerald-50/50 rounded-2xl border border-emerald-200">
+            <label class="block text-xs font-bold text-emerald-900 mb-2">Test Live Trie Autocomplete Benchmark</label>
+            <div class="relative max-w-md">
+                <input type="text" autocomplete="off"
+                       class="trie-search-input w-full px-4 py-2.5 rounded-xl border border-emerald-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                       placeholder="Type 'eng', 'boo', 'lap', 'foo'..."
+                       data-results-target="#dsa-trie-results">
+                
+                <div id="dsa-trie-results" class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-slate-200 z-50 overflow-hidden max-h-60 overflow-y-auto"></div>
+            </div>
+            <p class="text-[11px] text-emerald-700 mt-2">
+                Type 2 or more characters to trigger prefix traversal in Python's Trie data structure.
+            </p>
+        </div>
+    </div>
+
+    <!-- PILLAR 3: Haversine Geospatial Distance Formula -->
+    <div id="pillar-haversine" class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm mb-12">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4 mb-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-700 font-mono">Algorithm 03</span>
+                <h2 class="text-2xl font-black text-slate-900 mt-1">Haversine Great-Circle Proximity Model</h2>
+                <p class="text-xs text-slate-500 mt-1">
+                    Calculates exact shortest surface distance across the Earth's curvature between donor and receiver GPS coordinates.
+                </p>
+            </div>
+            <span class="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-xs font-mono font-bold">
+                R = 6,371.0 km
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-900 text-slate-200 p-6 rounded-2xl font-mono text-xs border border-slate-800">
+                <div class="text-blue-400 font-bold mb-3">// Great-Circle Trigonometric Formula</div>
+                <p class="text-slate-400 mb-1">a = sin²(&Delta;&phi;/2) + cos(&phi;1)·cos(&phi;2)·sin²(&Delta;&lambda;/2)</p>
+                <p class="text-slate-400 mb-1">c = 2 · atan2(&radic;a, &radic;(1-a))</p>
+                <p class="text-white font-bold">Distance (km) = R · c</p>
+
+                <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+                    <span class="text-blue-300 font-bold">Exponential Proximity Decay:</span><br>
+                    ProximityScore = 100 · exp(-distance / 14.0 km)<br>
+                    Yields a smooth dropoff where nearby local handovers within 5-10 km receive high priority.
+                </div>
+            </div>
+
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col justify-center text-xs space-y-3">
+                <div class="font-bold text-slate-900 text-sm">Example Distance Benchmarks in System:</div>
+                <div class="flex justify-between p-2 bg-white rounded-lg border border-slate-100">
+                    <span class="text-slate-600">Manhattan &harr; Brooklyn</span>
+                    <span class="font-mono font-bold text-slate-800">~6.48 km (Score: 63.1%)</span>
+                </div>
+                <div class="flex justify-between p-2 bg-white rounded-lg border border-slate-100">
+                    <span class="text-slate-600">Manhattan &harr; Queens</span>
+                    <span class="font-mono font-bold text-slate-800">~7.95 km (Score: 56.7%)</span>
+                </div>
+                <div class="flex justify-between p-2 bg-white rounded-lg border border-slate-100">
+                    <span class="text-slate-600">Local Neighborhood (< 1 km)</span>
+                    <span class="font-mono font-bold text-emerald-600">0.8 km (Score: 94.4%)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PILLAR 4: Multi-Criteria Match Sandbox Calculator -->
+    <div id="pillar-matching" class="bg-white rounded-3xl border-2 border-emerald-500 p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4 mb-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 font-mono">Algorithm 04</span>
+                <h2 class="text-2xl font-black text-slate-900 mt-1">Interactive Multi-Criteria Match Sandbox</h2>
+                <p class="text-xs text-slate-500 mt-1">
+                    Select any donated resource and receiver request to run the matching algorithm live and inspect the weighted scoring breakdown.
+                </p>
+            </div>
+            <span class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-mono font-bold">
+                Live REST API
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            <!-- Controls (6 cols) -->
+            <div class="md:col-span-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Select Donated Resource (Supply)</label>
+                    <select id="calc-resource-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        {% for res in resources %}
+                            <option value="{{ res.id }}">
+                                [{{ res.category }}] {{ res.title }} ({{ res.city }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Select Receiver Request (Demand)</label>
+                    <select id="calc-request-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        {% for req in requests %}
+                            <option value="{{ req.id }}">
+                                [{{ req.urgency_level }}] {{ req.title }} ({{ req.city }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button id="run-dsa-calc-btn" type="button"
+                        class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Execute Matching Algorithm</span>
+                </button>
+
+                <div class="text-[11px] text-slate-400 p-3 bg-slate-50 rounded-xl border border-slate-100 leading-relaxed">
+                    <strong>Weights Matrix:</strong> Category (35%), Distance via Haversine (25%), Request Urgency (20%), Quantity Sufficiency (20%).
+                </div>
+            </div>
+
+            <!-- Output Container (6 cols) -->
+            <div id="calc-result-box" class="md:col-span-6">
+                <div class="bg-slate-50 rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-400">
+                    <i class="bi bi-cpu text-3xl text-slate-300 block mb-2"></i>
+                    Select items on the left and click <strong>"Execute Matching Algorithm"</strong> to inspect the live mathematical breakdown.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

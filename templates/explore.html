@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Resources | ShareShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Available Resources Catalog</h1>
+        <p class="text-sm text-slate-500 mt-1">Browse and search unused items shared by generous donors across communities.</p>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm mb-8 space-y-4">
+        <!-- Search row with Trie Autocomplete -->
+        <form action="{{ url_for('explore') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-6 relative">
+                <div class="relative flex items-center">
+                    <span class="absolute left-3.5 text-slate-400">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ search_query }}" autocomplete="off"
+                           class="trie-search-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                           placeholder="Search by item name, topic, or tag (Trie indexed)..."
+                           data-results-target="#explore-search-autocomplete">
+                </div>
+                <!-- Autocomplete Dropdown -->
+                <div id="explore-search-autocomplete" class="hidden absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 z-50 overflow-hidden max-h-72 overflow-y-auto"></div>
+            </div>
+
+            <!-- City Filter -->
+            <div class="md:col-span-3">
+                <select name="city" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="All" {{ 'selected' if selected_city == 'All' }}>All Locations (Worldwide)</option>
+                    {% for c in cities %}
+                        <option value="{{ c }}" {{ 'selected' if selected_city == c }}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Sort By -->
+            <div class="md:col-span-2">
+                <select name="sort" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="newest" {{ 'selected' if sort_by == 'newest' }}>Newest First</option>
+                    <option value="distance" {{ 'selected' if sort_by == 'distance' }}>Closest Distance</option>
+                </select>
+            </div>
+
+            <input type="hidden" name="category" value="{{ selected_category }}">
+
+            <!-- Submit Button -->
+            <div class="md:col-span-1">
+                <button type="submit" class="w-full h-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1">
+                    <span>Filter</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Category Filter Tabs -->
+        <div class="pt-3 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+            <span class="text-slate-400 font-semibold uppercase tracking-wider shrink-0 mr-1 text-[11px]">Categories:</span>
+            
+            <a href="{{ url_for('explore', category='All', q=search_query, city=selected_city, sort=sort_by) }}" 
+               class="px-3 py-1.5 rounded-lg font-bold transition shrink-0 {{ 'bg-slate-900 text-white' if selected_category == 'All' else 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                All Items
+            </a>
+
+            {% for cat in categories %}
+                <a href="{{ url_for('explore', category=cat.name, q=search_query, city=selected_city, sort=sort_by) }}" 
+                   class="px-3 py-1.5 rounded-lg font-semibold transition shrink-0 flex items-center gap-1.5 {{ 'bg-emerald-600 text-white shadow-sm' if selected_category == cat.name else 'bg-slate-100 hover:bg-slate-200 text-slate-700' }}">
+                    <i class="bi {{ cat.icon }}"></i>
+                    <span>{{ cat.name }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Active Filter Summary -->
+    <div class="flex items-center justify-between mb-6 text-xs text-slate-500">
+        <div>
+            Showing <span class="font-bold text-slate-800">{{ resources|length }}</span> available items
+            {% if selected_category != 'All' %} in <span class="font-bold text-emerald-700">{{ selected_category }}</span>{% endif %}
+            {% if search_query %} matching "<span class="font-bold text-slate-800">{{ search_query }}</span>"{% endif %}
+            {% if selected_city != 'All' %} near <span class="font-bold text-slate-800">{{ selected_city }}</span>{% endif %}
+        </div>
+
+        {% if selected_category != 'All' or search_query or selected_city != 'All' %}
+            <a href="{{ url_for('explore') }}" class="text-emerald-600 hover:underline font-semibold flex items-center gap-1">
+                <i class="bi bi-x-circle"></i> Clear Filters
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Resource Grid -->
+    {% if resources %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for item in resources %}
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-hover flex flex-col">
+                    <!-- Image -->
+                    <div class="relative h-48 bg-slate-100 overflow-hidden group">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        
+                        <div class="absolute top-3 left-3">
+                            <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white/95 text-slate-800 shadow-sm backdrop-blur-sm">
+                                {{ item.category }}
+                            </span>
+                        </div>
+                        
+                        <div class="absolute top-3 right-3 flex items-center gap-1">
+                            <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-sm">
+                                {{ item.quantity }} {{ item.unit }}
+                            </span>
+                        </div>
+
+                        {% if item.urgency_or_expiry %}
+                            <div class="absolute bottom-2 left-2 right-2">
+                                <span class="block px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-900/80 text-white backdrop-blur-sm truncate">
+                                    <i class="bi bi-clock-history text-amber-400 mr-1"></i> {{ item.urgency_or_expiry }}
+                                </span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Details -->
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <!-- Meta row -->
+                            <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                                <div class="flex items-center gap-1 text-slate-600 font-medium">
+                                    <i class="bi bi-geo-alt text-emerald-600"></i>
+                                    <span>{{ item.city }}</span>
+                                    {% if item.distance_km is not none %}
+                                        <span class="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-[10px]">
+                                            {{ item.distance_km }} km
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">
+                                    {{ item.condition }}
+                                </span>
+                            </div>
+
+                            <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2">
+                                <a href="{{ url_for('resource_detail', resource_id=item.id) }}" class="hover:text-emerald-600 transition">
+                                    {{ item.title }}
+                                </a>
+                            </h3>
+
+                            <p class="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
+                                {{ item.description }}
+                            </p>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <div class="text-xs text-slate-500">
+                                <span class="block text-[10px] text-slate-400">Offered by</span>
+                                <span class="font-semibold text-slate-800 truncate max-w-[120px] inline-block">{{ item.donor_name }}</span>
+                            </div>
+
+                            <a href="{{ url_for('resource_detail', resource_id=item.id) }}" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm hover:shadow transition">
+                                View & Request
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-3xl mx-auto mb-4">
+                <i class="bi bi-search"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">No Resources Found</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                We couldn't find active items matching your current filters. Try relaxing your search terms or view items across all categories.
+            </p>
+            <div class="mt-6">
+                <a href="{{ url_for('explore') }}" class="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl shadow hover:bg-emerald-700 transition">
+                    Reset All Filters
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

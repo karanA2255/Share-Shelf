@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | ShareShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 py-12">
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+        <div class="text-center mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Join ShareShelf</h1>
+            <p class="text-xs text-slate-500 mt-1">Start redistributing or requesting usable resources today.</p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="POST" class="space-y-4">
+            <!-- Role Selection -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-2">I am registering as a:</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="role" value="donor" checked class="peer sr-only">
+                        <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/50 transition text-center">
+                            <i class="bi bi-box-arrow-up text-emerald-600 text-xl block mb-1"></i>
+                            <span class="block text-xs font-bold text-slate-900">Donor</span>
+                            <span class="block text-[10px] text-slate-500">I have unused items</span>
+                        </div>
+                    </label>
+
+                    <label class="cursor-pointer">
+                        <input type="radio" name="role" value="receiver" class="peer sr-only">
+                        <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/50 transition text-center">
+                            <i class="bi bi-heart-fill text-blue-600 text-xl block mb-1"></i>
+                            <span class="block text-xs font-bold text-slate-900">Receiver</span>
+                            <span class="block text-[10px] text-slate-500">Student, Shelter or NGO</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Full Name & Username -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                    <input type="text" name="name" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="e.g. Sarah Jenkins">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
+                    <input type="text" name="username" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="e.g. sarah_j">
+                </div>
+            </div>
+
+            <!-- Email & Password -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Email Address *</label>
+                    <input type="email" name="email" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="sarah@example.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+                    <input type="password" name="password" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="••••••••">
+                </div>
+            </div>
+
+            <!-- Organization & Phone -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Organization / School (Optional)</label>
+                    <input type="text" name="organization"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="e.g. City High, Hope NGO">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Contact Phone</label>
+                    <input type="tel" name="phone"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="+1 (555) 000-0000">
+                </div>
+            </div>
+
+            <!-- City & Address (for Haversine Proximity) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">City / Region *</label>
+                    <input type="text" name="city" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="e.g. New York, Brooklyn, Delhi">
+                    <p class="text-[10px] text-slate-400 mt-1">Used for Haversine proximity calculations.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pickup / Delivery Address</label>
+                    <input type="text" name="address"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                           placeholder="e.g. 120 Main Street">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Short Bio</label>
+                <textarea name="bio" rows="2"
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          placeholder="Tell us what you plan to share or what causes your organization supports..."></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition">
+                Create ShareShelf Account
+            </button>
+        </form>
+
+        <div class="mt-6 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
+            Already have an account? 
+            <a href="{{ url_for('login') }}" class="font-bold text-emerald-600 hover:underline">Sign In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}Sustainability & Impact Dashboard | ShareShelf{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-10 text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold mb-3">
+            <i class="bi bi-globe-americas"></i>
+            <span>Environmental Sustainability & Community Impact</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            Platform Redistribution Impact
+        </h1>
+        <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+            Every item shared on ShareShelf is an item diverted from municipal landfills, preventing unnecessary industrial production and directly uplifting people in need.
+        </p>
+    </div>
+
+    <!-- Big KPI Metrics Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="bi bi-box-seam-fill"></i>
+            </div>
+            <div class="text-3xl font-black text-slate-900 font-mono">{{ stats.items_redistributed }}</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">Total Items Exchanged</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Across education, food & shelter</div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
+            <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="bi bi-trash3-fill"></i>
+            </div>
+            <div class="text-3xl font-black text-teal-600 font-mono">{{ stats.waste_diverted_kg }} kg</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">Landfill Waste Diverted</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Physical mass kept in circular use</div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="bi bi-cloud-slash-fill"></i>
+            </div>
+            <div class="text-3xl font-black text-blue-600 font-mono">{{ stats.co2_saved_kg }} kg</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">CO₂e Avoided</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Carbon offset equivalent</div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="bi bi-currency-dollar"></i>
+            </div>
+            <div class="text-3xl font-black text-indigo-600 font-mono">${{ stats.estimated_value_saved }}</div>
+            <div class="text-xs font-bold text-slate-600 mt-1">Economic Value Preserved</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Direct community savings</div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        <!-- Chart 1: Category Distribution -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                <h3 class="font-bold text-slate-900 text-base">Resource Redistribution by Category</h3>
+                <span class="text-xs text-slate-400">Circular Share</span>
+            </div>
+            <div class="relative h-64 flex items-center justify-center">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: Cumulative Waste Diversion -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                <h3 class="font-bold text-slate-900 text-base">Monthly Waste Diversion (kg)</h3>
+                <span class="text-xs text-emerald-600 font-semibold">+32% MoM Growth</span>
+            </div>
+            <div class="relative h-64 flex items-center justify-center">
+                <canvas id="growthChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Redistribution Activity Ledger -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+            <div>
+                <h3 class="text-lg font-black text-slate-900">Live Redistribution Activity Ledger</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Real-time audit trail of community item handovers and matches.</p>
+            </div>
+            <span class="text-xs font-mono bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Active Ledger</span>
+            </span>
+        </div>
+
+        <div class="space-y-3">
+            {% for log in stats.recent_logs %}
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0
+                            {% if log.action in ['Completed', 'Delivered'] %} bg-emerald-100 text-emerald-700
+                            {% elif log.action == 'Accepted' %} bg-blue-100 text-blue-700
+                            {% elif log.action == 'Matched' %} bg-purple-100 text-purple-700
+                            {% else %} bg-slate-200 text-slate-700 {% endif %}">
+                            <i class="bi 
+                                {% if log.action in ['Completed', 'Delivered'] %} bi-check2-all
+                                {% elif log.action == 'Accepted' %} bi-hand-thumbs-up
+                                {% elif log.action == 'Matched' %} bi-cpu
+                                {% else %} bi-arrow-repeat {% endif %}"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900">
+                                {{ log.action }} - {{ log.details }}
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">
+                                {% if log.donor_name %}Donor: <span class="font-medium text-slate-600">{{ log.donor_name }}</span>{% endif %}
+                                {% if log.receiver_name %} • Recipient: <span class="font-medium text-slate-600">{{ log.receiver_name }}</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="font-mono text-[10px] text-slate-400 shrink-0 self-end sm:self-auto">
+                        {{ log.timestamp }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Category Breakdown Chart
+    const catCtx = document.getElementById('categoryChart');
+    if (catCtx) {
+        const catData = {{ stats.category_breakdown|tojson }};
+        const labels = Object.keys(catData);
+        const data = Object.values(catData);
+
+        new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: [
+                        '#059669', '#3b82f6', '#f59e0b', '#8b5cf6',
+                        '#ec4899', '#14b8a6', '#64748b'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Monthly Growth Chart
+    const growthCtx = document.getElementById('growthChart');
+    if (growthCtx) {
+        new Chart(growthCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec (Proj)'],
+                datasets: [{
+                    label: 'Waste Diverted (kg)',
+                    data: [18, 34, 52, 78, 114, 150],
+                    backgroundColor: '#10b981',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9' },
+                        ticks: { font: { size: 10 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 10 } }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
